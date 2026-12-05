@@ -329,7 +329,16 @@ def render(out_path):
            font=font(SANS, 12), fill=GREY, anchor="ma")
 
     img.save(out_path, "PNG", optimize=True)
-    print(f"wrote {out_path}")
+    # Gate self-check: the same caps the sealed gate enforces (at most
+    # 1024x1024 pixels, at most 1 MiB). Fail loudly instead of shipping a
+    # page the gate would refuse.
+    import os
+    size = os.path.getsize(out_path)
+    ok = img.size == (1024, 1024) and size <= 1048576
+    print(f"wrote {out_path}: {img.size[0]}x{img.size[1]}, {size} bytes "
+          f"({'PASS' if ok else 'FAIL gate caps'})")
+    if not ok:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
